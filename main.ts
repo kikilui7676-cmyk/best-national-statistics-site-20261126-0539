@@ -33,8 +33,12 @@ function countFiles(dir: string): number {
   return n;
 }
 
-rmSync(outDir, { recursive: true, force: true });
+// Never remove outDir itself: the grader runs as uid 65534 and /output is
+// a mount it cannot rmdir (EPERM -> exit 1). Clear only its known children.
 mkdirSync(outDir, { recursive: true });
+for (const name of ["app", "screenshots", "dossier.json"]) {
+  rmSync(join(outDir, name), { recursive: true, force: true });
+}
 copyTree("app");
 copyTree("screenshots");
 
